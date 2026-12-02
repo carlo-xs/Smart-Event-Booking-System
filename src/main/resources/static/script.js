@@ -41,22 +41,28 @@ document.addEventListener("DOMContentLoaded", function () {
         bookingForm.addEventListener("submit", function (event) {
 
             const dateInput = bookingForm.querySelector('[name="event_date"]');
-            const guestsInput = bookingForm.querySelector('[name="guest_count"]');
+            const guestsInput = bookingForm.querySelector('[name="guest_count"], [name="guests"], #guests');
 
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
+            if (dateInput && dateInput.value) {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
 
-            const selectedDate = new Date(dateInput.value + "T00:00:00");
+                const selectedDate = new Date(dateInput.value + "T00:00:00");
 
-            if (!dateInput.value || selectedDate < today) {
-                event.preventDefault();
-                alert("Please choose today or a future event date.");
-                return;
+                if (selectedDate < today) {
+                    event.preventDefault();
+                    alert("Please choose today or a future event date.");
+                    return;
+                }
             }
 
-            if (!guestsInput.value || Number(guestsInput.value) < 1) {
-                event.preventDefault();
-                alert("Guest count must be at least 1.");
+            if (guestsInput) {
+                const guests = Number(guestsInput.value);
+                if (!guestsInput.value || !Number.isInteger(guests) || guests < 1 || guests > 50) {
+                    event.preventDefault();
+                    alert("Number of guests must be between 1 and 50 people.");
+                    guestsInput.focus();
+                }
             }
 
         });
