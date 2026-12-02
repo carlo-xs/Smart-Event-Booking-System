@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Golden Moments – Book Your Special Event</title>
+    <title>CED EVENT & CATERING SERVICES – Book Your Special Event</title>
     <style>
         * {
             margin: 0;
@@ -393,7 +393,7 @@
     <header>
         <a href="/" class="brand">
             <span class="brand-dot"></span>
-            Golden Moments
+            CED EVENT & CATERING SERVICES
         </a>
         <div class="header-right">
             <span th:if="${customerName}" th:text="'Signed in as ' + ${customerName}">Plan &bull; Book &bull; Celebrate</span>
@@ -558,7 +558,7 @@
                         </div>
                         <div class="field-group">
                             <label for="guests">Number of guests</label>
-                            <input type="number" id="guests" placeholder="e.g. 100" min="1" required>
+                            <input type="number" id="guests" placeholder="e.g. 50 (max 50)" min="1" max="50" required>
                         </div>
                         <div class="field-group">
                             <label for="packageType">Package &amp; Type</label>
@@ -684,6 +684,15 @@
             const alertBox = document.getElementById('dupAlert');
             alertBox.style.display = 'none';
 
+            const guestsInput = document.getElementById('guests');
+            const guestsVal = parseInt(guestsInput.value, 10);
+            if (!Number.isInteger(guestsVal) || guestsVal < 1 || guestsVal > 50) {
+                alertBox.textContent = 'Number of guests must be between 1 and 50 people.';
+                alertBox.style.display = 'block';
+                guestsInput.focus();
+                return;
+            }
+
             const timeSlot = buildTimeSlot();
             if (!timeSlot) return;
 
@@ -692,7 +701,7 @@
                 venueArea: document.getElementById('venueArea').value,
                 eventDate: document.getElementById('eventDate').value,
                 timeSlot: timeSlot,
-                guests: parseInt(document.getElementById('guests').value, 10),
+                guests: guestsVal,
                 packageType: document.getElementById('packageType').value
             };
 
@@ -708,12 +717,19 @@
             }
 
             if (response.status === 409) {
+                alertBox.textContent = 'Conflict detected: May naka-book na sa napiling Venue Area, Date, at Time Slot. Pumili ng ibang oras o petsa.';
                 alertBox.style.display = 'block';
                 return;
             }
 
             if (!response.ok) {
-                alert('May error habang sine-save ang booking.');
+                let errMsg = 'May error habang sine-save ang booking.';
+                try {
+                    const errData = await response.json();
+                    if (errData && errData.message) errMsg = errData.message;
+                } catch (_) {}
+                alertBox.textContent = errMsg;
+                alertBox.style.display = 'block';
                 return;
             }
 
